@@ -1,0 +1,11 @@
+PURPOSE AND AUDIENCE: TASA is a free homework planner for school students in Estonia (about ages 9-16), especially children with ADHD who find it hard to start homework. Estonian schools publish homework in e-diaries (eKool, Stuudium) that show everything at once. A parent copies or screenshots that list into TASA; TASA splits the work into ~25-minute steps spread over the days before each deadline and shows the student only today, one step at a time. A parent view behind a 4-digit PIN lets the parent add tasks, excuse a task and set an optional reward. The app is in Estonian.
+
+HOW TO TEST: No login or account. On first launch enter any student name and class, choose any 4-digit parent PIN (twice), turn on both consent switches, keep "Alusta näidisülesannetega" on (sample tasks), tap "Alusta". "Täna" = today's steps (tap "Tehtud" to tick a step). "Nädal" = next 7 days. "Lapsevanem" = parent view (enter the PIN); there you can paste e-diary text or pick a screenshot ("Lisa e-päevikust").
+
+EXTERNAL SERVICES: None for the core function. No server, no account, no AI service, no analytics, no ads. All data stays on the device. Text in screenshots is read on-device with Google ML Kit (which sends Google anonymous diagnostics only).
+
+REGIONS: Works the same in all regions (offered in EU countries; content is in Estonian).
+
+REGULATED / THIRD-PARTY MATERIAL: Not a regulated service; no third-party content. Users add their own homework.
+
+IN-APP PURCHASES: None. The app is completely free.
