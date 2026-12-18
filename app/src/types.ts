@@ -74,6 +74,8 @@ export interface Payout {
 
 export interface AppState {
   version: 1;
+  /** App language chosen by the parent; unset = follow the phone. Not put in the backup file. */
+  lang?: "et" | "en";
   setupDone: boolean;
   child: { name: string; grade: string };
   /** sha-256 of salt + PIN */

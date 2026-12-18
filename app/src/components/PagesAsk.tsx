@@ -4,8 +4,9 @@ import { useStore } from "../store";
 import type { Assignment } from "../types";
 import { useCelebrate } from "./Celebrate";
 import { Btn, Field, Row, T } from "./ui";
+import { tr } from "../i18n";
 
-/** "Mis leheküljest mis leheküljeni?" for a reading task; TASA then plans exact pages per day. */
+/** tr("Mis leheküljest mis leheküljeni?", "From which page to which page?") for a reading task; TASA then plans exact pages per day. */
 export function PagesAsk({ a, compact, onDone }: { a: Assignment; compact?: boolean; onDone?: () => void }) {
   const { setPages } = useStore();
   const fx = useCelebrate();
@@ -17,15 +18,15 @@ export function PagesAsk({ a, compact, onDone }: { a: Assignment; compact?: bool
     <View style={{ gap: 6 }}>
       {compact ? null : <T style={{ fontSize: 15 }}>{a.subject}: {a.title}</T>}
       <Row style={{ alignItems: "flex-end" }}>
-        <Field label="Alates lk" value={from} onChangeText={(v) => setFrom(v.replace(/\D/g, ""))} keyboardType="number-pad" maxLength={4} placeholder="nt 41" />
-        <Field label="Kuni lk" value={to} onChangeText={(v) => setTo(v.replace(/\D/g, ""))} keyboardType="number-pad" maxLength={4} placeholder="nt 120" />
+        <Field label={tr("Alates lk", "From page")} value={from} onChangeText={(v) => setFrom(v.replace(/\D/g, ""))} keyboardType="number-pad" maxLength={4} placeholder={tr("nt 41", "e.g. 41")} />
+        <Field label={tr("Kuni lk", "To page")} value={to} onChangeText={(v) => setTo(v.replace(/\D/g, ""))} keyboardType="number-pad" maxLength={4} placeholder={tr("nt 120", "e.g. 120")} />
         <Btn
           small
-          title="Salvesta"
+          title={tr("Salvesta", "Save")}
           disabled={!ok}
           onPress={() => {
             setPages(a.id, f, t);
-            fx.toast(`Leheküljed ${f}–${t} jagatud päevade peale.`);
+            fx.toast(tr(`Leheküljed ${f}–${t} jagatud päevade peale.`, `Pages ${f}–${t} spread over the days.`));
             onDone?.();
           }}
         />

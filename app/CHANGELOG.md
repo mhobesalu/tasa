@@ -9,6 +9,11 @@ Rules for whoever changes the app (people and coding agents):
 - When a build goes to TestFlight / Google Play with new changes, raise `version` in `app.json` and start a new entry with the same number (a test checks they match).
 - Write for parents, in plain words. Describe security and privacy fixes only in general terms ("Turva- ja privaatsusparandused"), never how a weakness worked.
 
+## 1.1.0 (December 2026)
+
+- TASA is now also in English. A flag button (EE / EN) at the top of every screen switches the language, no PIN needed. At first TASA follows the phone's language.
+- The parent view tab now has a gear icon.
+
 ## 1.0.0 (December 2026)
 
 - TASA is now free for all families on the App Store and Google Play (no longer test builds only).

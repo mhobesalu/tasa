@@ -1,6 +1,6 @@
 import React from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
-import { addDays, relDate, shortDate, type Day } from "../dates";
+import { addDays, diffDays, relDate, shortDate, type Day } from "../dates";
 import { C } from "../theme";
 import { T } from "./ui";
 
@@ -19,7 +19,7 @@ export function DayPicker({ label, value, onChange, from, refDay, days = 21 }: {
               onPress={() => onChange(d)}
               style={[st.chip, on && { borderColor: C.lake, backgroundColor: C.lakeSoft }]}
             >
-              <T bold={on} style={{ fontSize: 14 }}>{["täna", "homme"].includes(relDate(d, refDay)) ? relDate(d, refDay) : shortDate(d)}</T>
+              <T bold={on} style={{ fontSize: 14 }}>{diffDays(refDay, d) === 0 || diffDays(refDay, d) === 1 ? relDate(d, refDay) : shortDate(d)}</T>
             </Pressable>
           );
         })}

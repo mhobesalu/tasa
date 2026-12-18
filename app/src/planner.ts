@@ -1,4 +1,5 @@
 import { addDays, diffDays, relDate, weekdayIndex, type Day } from "./dates";
+import { tr } from "./i18n";
 import type { AppState, Assignment, FixedEvent, PlannedStep, Step } from "./types";
 
 export const STEP_MIN = 25;
@@ -8,8 +9,8 @@ export const TEST_PREP_DAYS = 7;
 
 export function numList(ns: number[]): string {
   const s = [...ns].sort((a, b) => a - b);
-  if (s.length === 1) return `ülesannet ${s[0]}`;
-  return `ülesandeid ${s.slice(0, -1).join(", ")} ja ${s[s.length - 1]}`;
+  if (s.length === 1) return tr(`ülesannet ${s[0]}`, `problem ${s[0]}`);
+  return tr(`ülesandeid ${s.slice(0, -1).join(", ")} ja ${s[s.length - 1]}`, `problems ${s.slice(0, -1).join(", ")} and ${s[s.length - 1]}`);
 }
 
 /** Split wrong problems over 2–3 days, e.g. 5 wrong → 2 + 2 + 1. */
@@ -135,7 +136,7 @@ export function numRange(items: string[]): string {
   const run = n.every((x, i) => i === 0 || x === n[i - 1] + 1);
   if (n.length > 2 && run) return `nr ${n[0]}–${n[n.length - 1]}`;
   if (n.length === 1) return `nr ${n[0]}`;
-  return `nr ${n.slice(0, -1).join(", ")} ja ${n[n.length - 1]}`;
+  return `nr ${n.slice(0, -1).join(", ")} ${tr("ja", "and")} ${n[n.length - 1]}`;
 }
 
 /** Split items in order into n nearly equal parts. */
@@ -171,10 +172,11 @@ export function stepsOf(a: Assignment): Step[] {
     for (let i = 0; i < n; i++) {
       const p0 = from + Math.floor((i * pages) / n);
       const p1 = from + Math.floor(((i + 1) * pages) / n) - 1;
-      const pp = p0 === p1 ? `lk ${p0}` : `lk ${p0}–${p1}`;
+      const lk = tr("lk", "p.");
+      const pp = p0 === p1 ? `${lk} ${p0}` : `${lk} ${p0}–${p1}`;
       steps.push(
-        mk(i, n, `${a.subject}: ${a.title}, loe ${pp}`, STEP_MIN,
-          a.note || `Kokku lk ${from}–${to}. Iga päev natuke, siis jõuad rahulikult.`),
+        mk(i, n, `${a.subject}: ${a.title}, ${tr("loe", "read")} ${pp}`, STEP_MIN,
+          a.note || tr(`Kokku lk ${from}–${to}. Iga päev natuke, siis jõuad rahulikult.`, `Pages ${from}–${to} in all. A little every day and you will make it calmly.`)),
       );
     }
     return steps;
@@ -185,13 +187,13 @@ export function stepsOf(a: Assignment): Step[] {
     const chunks = retakeChunks(a.wrong ?? []);
     if (chunks.length)
       return chunks.map((c, i) =>
-        mk(i, chunks.length, `${a.subject} järeltöö: harjuta ${numList(c)}`, STEP_MIN,
-          "Need ülesanded läksid kontrolltöös valesti. Tee need oma töö ja kooli materjali järgi uuesti läbi."),
+        mk(i, chunks.length, tr(`${a.subject} järeltöö: harjuta ${numList(c)}`, `${a.subject} retake: practise ${numList(c)}`), STEP_MIN,
+          tr("Need ülesanded läksid kontrolltöös valesti. Tee need oma töö ja kooli materjali järgi uuesti läbi.", "These problems went wrong in the test. Do them again using your test paper and the school materials.")),
       );
     // no kordamisküsimused yet: plan general review
     return [0, 1].map((i) =>
-      mk(i, 2, `${a.subject}: järeltööks kordamine ${i + 1}/2`, STEP_MIN,
-        a.note || "Korda järeltöö teemat oma vihiku, töö ja kooli materjali järgi."),
+      mk(i, 2, tr(`${a.subject}: järeltööks kordamine ${i + 1}/2`, `${a.subject}: retake revision ${i + 1}/2`), STEP_MIN,
+        a.note || tr("Korda järeltöö teemat oma vihiku, töö ja kooli materjali järgi.", "Revise the retake topic using your notebook, test paper and school materials.")),
     );
   }
 
@@ -206,9 +208,9 @@ export function stepsOf(a: Assignment): Step[] {
     const numeric = a.review.every((x) => /^\d+$/.test(x));
     return Array.from({ length: n }, (_, i) => {
       const m = n > base_n || i < n - 1 || !a.minutes ? STEP_MIN : Math.max(5, a.minutes - STEP_MIN * (n - 1));
-      const head = `${a.subject}: ${a.kind === "retake" ? "järeltööks" : "kontrolltööks"} kordamine${n > 1 ? ` ${i + 1}/${n}` : ""}`;
+      const head = `${a.subject}: ${a.kind === "retake" ? tr("järeltööks kordamine", "retake revision") : tr("kontrolltööks kordamine", "test revision")}${n > 1 ? ` ${i + 1}/${n}` : ""}`;
       const p = parts[i];
-      if (!p) return mk(i, n, `${head}, kõik uuesti üle`, m, a.note || "Vaata kõik kordamisküsimused veel kord üle.");
+      if (!p) return mk(i, n, `${head}, ${tr("kõik uuesti üle", "go over everything again")}`, m, a.note || tr("Vaata kõik kordamisküsimused veel kord üle.", "Look through all the revision questions once more."));
       if (numeric) return mk(i, n, `${head}, ${numRange(p)}`, m, a.note || "");
       const list = p.map((x) => `• ${x}`).join("\n");
       return mk(i, n, `${head}: ${topicNames(p)}`, m, a.note ? `${a.note}\n${list}` : list);
@@ -221,8 +223,8 @@ export function stepsOf(a: Assignment): Step[] {
       const r = Math.max(n, days);
       const per = Math.max(10, Math.ceil(a.minutes / r / 5) * 5);
       return Array.from({ length: r }, (_, i) =>
-        mk(i, r, `${a.subject}: ${a.title}, loe edasi ${i + 1}/${r}`, per,
-          a.note || "Loe täna natuke. Iga päev natuke, siis jõuad rahulikult."),
+        mk(i, r, `${a.subject}: ${a.title}, ${tr("loe edasi", "keep reading")} ${i + 1}/${r}`, per,
+          a.note || tr("Loe täna natuke. Iga päev natuke, siis jõuad rahulikult.", "Read a little today. A little every day and you will make it calmly.")),
       );
     }
   }
@@ -231,8 +233,8 @@ export function stepsOf(a: Assignment): Step[] {
     const m = i < n - 1 ? STEP_MIN : Math.max(5, a.minutes - STEP_MIN * (n - 1));
     const title =
       a.kind === "test"
-        ? `${a.subject}: kontrolltööks kordamine ${i + 1}/${n}`
-        : `${a.subject}: ${a.title}${n > 1 ? `, samm ${i + 1}/${n}` : ""}`;
+        ? `${a.subject}: ${tr("kontrolltööks kordamine", "test revision")} ${i + 1}/${n}`
+        : `${a.subject}: ${a.title}${n > 1 ? `, ${tr("samm", "step")} ${i + 1}/${n}` : ""}`;
     steps.push(mk(i, n, title, m, a.note || ""));
   }
   return steps;
@@ -365,9 +367,9 @@ export function eventsOn(s: Pick<AppState, "assignments" | "events">, day: Day, 
   }
   for (const a of s.assignments) {
     if (a.due !== day) continue;
-    if (a.kind === "test") out.push({ key: a.id, title: `${a.subject} kontrolltöö`, when: relDate(day, ref), tag: "test" });
-    else if (a.kind === "retake") out.push({ key: a.id, title: `${a.subject} järeltöö`, when: relDate(day, ref), tag: "retake" });
-    else out.push({ key: a.id, title: `${a.subject}: ${a.title} tuleb ära anda`, when: relDate(day, ref), tag: "due" });
+    if (a.kind === "test") out.push({ key: a.id, title: `${a.subject} ${tr("kontrolltöö", "test")}`, when: relDate(day, ref), tag: "test" });
+    else if (a.kind === "retake") out.push({ key: a.id, title: `${a.subject} ${tr("järeltöö", "retake")}`, when: relDate(day, ref), tag: "retake" });
+    else out.push({ key: a.id, title: tr(`${a.subject}: ${a.title} tuleb ära anda`, `${a.subject}: ${a.title} is due`), when: relDate(day, ref), tag: "due" });
   }
   return out;
 }

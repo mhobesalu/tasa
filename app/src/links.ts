@@ -1,7 +1,9 @@
+import { getLang } from "./i18n";
 // Web links in task texts: find them, tidy them, and split text so links can be tapped.
 
 /** TASA privacy policy (Estonian), linked from setup and the parent view. */
-export const PRIVACY_URL = "https://tasaplan.ee/privaatsus/";
+/** The privacy policy page in the app language. */
+export const privacyUrl = () => (getLang() === "en" ? "https://tasaplan.ee/en/privacy/" : "https://tasaplan.ee/privaatsus/");
 
 // Full addresses, "www." ones, and bare ones on common endings ("opiq.ee/kit/12"), but not e-mail addresses.
 const TLD = "ee|com|org|net|eu|io|me|edu|info|app|fi|lv|lt|ly|gl|be|to|tv";

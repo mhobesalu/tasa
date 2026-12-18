@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 import { Appearance } from "react-native";
 
 // Järv palette (brand sheet, 2 Nov 2026)
@@ -70,15 +71,15 @@ export const shadow = {
 };
 
 export const TAGS: Record<string, { label: string; bg: string; fg: string }> = {
-  due: { label: "Tähtaeg homme", bg: C.sunSoft, fg: C.sunInk },
-  dueToday: { label: "Tähtaeg täna", bg: C.sunSoft, fg: C.sunInk },
-  retake: { label: "Järeltöö", bg: C.boatSoft, fg: C.boatInk },
-  test: { label: "Kontrolltöö", bg: C.violetSoft, fg: C.violetInk },
-  req: { label: "Kohustuslik", bg: C.lakeSoft, fg: C.lakeInk },
-  act: { label: "Oma asi", bg: C.sunSoft, fg: C.sunInk },
-  book: { label: "Raamat", bg: C.lakeSoft, fg: C.lakeInk },
-  project: { label: "Projekt", bg: C.violetSoft, fg: C.violetInk },
-  own: { label: "Vanem lisas", bg: C.violetSoft, fg: C.violetInk },
-  old: { label: "Eilsest", bg: C.track, fg: C.muted },
-  exc: { label: "Vabandatud", bg: C.track, fg: C.muted },
+  due: { get label() { return tr("Tähtaeg homme", "Due tomorrow"); }, bg: C.sunSoft, fg: C.sunInk },
+  dueToday: { get label() { return tr("Tähtaeg täna", "Due today"); }, bg: C.sunSoft, fg: C.sunInk },
+  retake: { get label() { return tr("Järeltöö", "Retake"); }, bg: C.boatSoft, fg: C.boatInk },
+  test: { get label() { return tr("Kontrolltöö", "Test"); }, bg: C.violetSoft, fg: C.violetInk },
+  req: { get label() { return tr("Kohustuslik", "Must do"); }, bg: C.lakeSoft, fg: C.lakeInk },
+  act: { get label() { return tr("Oma asi", "My own thing"); }, bg: C.sunSoft, fg: C.sunInk },
+  book: { get label() { return tr("Raamat", "Book"); }, bg: C.lakeSoft, fg: C.lakeInk },
+  project: { get label() { return tr("Projekt", "Project"); }, bg: C.violetSoft, fg: C.violetInk },
+  own: { get label() { return tr("Vanem lisas", "Added by parent"); }, bg: C.violetSoft, fg: C.violetInk },
+  old: { get label() { return tr("Eilsest", "From yesterday"); }, bg: C.track, fg: C.muted },
+  exc: { get label() { return tr("Vabandatud", "Excused"); }, bg: C.track, fg: C.muted },
 };

@@ -8,6 +8,7 @@ import { freezeToday } from "./logic";
 import { buildPlan, type Plan } from "./planner";
 import { sampleData } from "./sample";
 import { emptyState } from "./state";
+import { tr, pickLang, setLang as setAppLang, type Lang } from "./i18n";
 import { answerShare, clearShare, makeLighter, setMood as withMood } from "./mood";
 import { matchSubject, renameSubject, tidySubjects } from "./subjects";
 import type { AppState, Assignment, FixedEvent, Mood, RewardConfig } from "./types";
@@ -57,6 +58,8 @@ interface Ctx {
   pay: (amount: number, note: string) => void;
   /** the student's own check-in for today (null clears it); never shown to the parent */
   setMood: (m: Mood | null) => void;
+  /** app language (null = follow the phone); anyone can change it */
+  setLang: (l: Lang | null) => void;
   /** the student's answer to "Kas tahad, et lapsevanem teaks?" */
   answerShare: (yes: boolean) => void;
   /** the student takes the note back, or the parent has read it */
@@ -153,7 +156,11 @@ export function StoreProvider({ children, onReady }: { children: React.ReactNode
     [state, day],
   );
 
+  // the language must be set before children render
+  if (state) setAppLang(pickLang(state.lang));
+
   const ctx: Ctx | null = state && {
+    setLang: (l) => setState((s) => (s ? { ...s, lang: l ?? undefined } : s)),
     state,
     day,
     plan,
@@ -165,7 +172,7 @@ export function StoreProvider({ children, onReady }: { children: React.ReactNode
       const pinHash = await hashPin(pin, salt);
       const base = emptyState(t);
       const data = sample ? sampleData(t) : { assignments: [], events: [] };
-      setState(freezeToday({ ...base, ...data, setupDone: true, child: { name, grade }, pinSalt: salt, pinHash, seenVersion: APP_VERSION }, t));
+      setState((prev) => freezeToday({ ...base, ...data, lang: prev?.lang, setupDone: true, child: { name, grade }, pinSalt: salt, pinHash, seenVersion: APP_VERSION }, t));
     },
     checkPin: async (pin) => (await hashPin(pin, state.pinSalt)) === state.pinHash,
     setPin: async (pin) => {
@@ -199,7 +206,7 @@ export function StoreProvider({ children, onReady }: { children: React.ReactNode
               id: `p${n + 1}`,
               kind: "homework",
               subject,
-              title: `Lepi õpetajaga kokku järeltöö aeg`,
+              title: tr("Lepi õpetajaga kokku järeltöö aeg", "Agree the retake date with the teacher"),
               due: addDays(day, 2),
               minutes: 5,
               createdOn: day,
@@ -234,7 +241,7 @@ export function StoreProvider({ children, onReady }: { children: React.ReactNode
         seq: s.seq + 1,
         assignments: [
           ...s.assignments,
-          { id: `p${s.seq + 1}`, kind: "retake", subject, title: "järeltöö", due, minutes: 0, wrong: [], createdOn: day, source: "parent" },
+          { id: `p${s.seq + 1}`, kind: "retake", subject, title: tr("järeltöö", "retake"), due, minutes: 0, wrong: [], createdOn: day, source: "parent" },
         ],
         pendingRetakes: (s.pendingRetakes ?? []).filter((r) => r.subject.toLowerCase() !== subject.toLowerCase()),
       })),

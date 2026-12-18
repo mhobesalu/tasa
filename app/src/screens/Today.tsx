@@ -5,7 +5,7 @@ import { useCelebrate } from "../components/Celebrate";
 import { DayPicker } from "../components/DayPicker";
 import { LinkList, LinkText } from "../components/Links";
 import { Btn, Card, Field, H, Muted, Pill, Section, T, Tick } from "../components/ui";
-import { addDays, diffDays, longDate, mondayOf, WEEKDAY_SHORT, type Day } from "../dates";
+import { addDays, diffDays, longDate, mondayOf, weekdayShort, type Day } from "../dates";
 import { dayFull, dayItems, rewardSummary, weekStillPossible, type TodayItem } from "../logic";
 import { HELP_LINKS, MOODS, offerLighter, offerShare } from "../mood";
 import { buildPlan, eventsOn, type DayEvent } from "../planner";
@@ -13,8 +13,9 @@ import { useStore } from "../store";
 import { shortSubject } from "../subjects";
 import { lessonsOn } from "../timetable";
 import { C, F } from "../theme";
+import { tr } from "../i18n";
 
-const LINES = ["Boom! 🎉", "Tubli!", "Üks samm korras!", "Sõudsid jälle natuke edasi.", "Nii see käibki!", "Vaata, kui hästi läheb!", "Super, järgmine!"];
+const LINES = () => [tr("Boom! 🎉", "Boom! 🎉"), tr("Tubli!", "Well done!"), tr("Üks samm korras!", "One step done!"), tr("Sõudsid jälle natuke edasi.", "You rowed a little further again."), tr("Nii see käibki!", "That's how it's done!"), tr("Vaata, kui hästi läheb!", "Look how well it's going!"), tr("Super, järgmine!", "Great, next one!")];
 
 export function tagFor(x: { kind: string; due: Day; leftover?: boolean; excused?: boolean }, day: Day): string | null {
   if (x.excused) return "exc";
@@ -49,13 +50,13 @@ export function EventRow({ e, day }: { e: DayEvent; day?: Day }) {
   const canRemove = !!day && e.tag === "act" && !!e.eventId;
   return (
     <View style={[st.req, { flexWrap: "wrap" }]}>
-      <Pill tag={e.tag === "due" ? "dueToday" : e.tag} label={e.tag === "due" ? "Ära anda" : undefined} />
+      <Pill tag={e.tag === "due" ? "dueToday" : e.tag} label={e.tag === "due" ? tr("Ära anda", "Hand in") : undefined} />
       <T style={{ flex: 1, fontSize: 15 }}>
         <T bold style={{ fontSize: 15 }}>{e.title}</T>
         {e.when ? `, ${e.when}` : ""}
       </T>
       {canRemove && !ask ? (
-        <Pressable accessibilityRole="button" accessibilityLabel={`Eemalda: ${e.title}`} onPress={() => setAsk(true)} hitSlop={8} style={st.x}>
+        <Pressable accessibilityRole="button" accessibilityLabel={`${tr("Eemalda", "Remove")}: ${e.title}`} onPress={() => setAsk(true)} hitSlop={8} style={st.x}>
           <Text style={{ color: C.muted, fontSize: 18, fontFamily: F.bodyBold }}>✕</Text>
         </Pressable>
       ) : null}
@@ -63,13 +64,13 @@ export function EventRow({ e, day }: { e: DayEvent; day?: Day }) {
         <View style={{ flexDirection: "row", gap: 6, flexWrap: "wrap", width: "100%" }}>
           {e.weekly ? (
             <>
-              <Btn small kind="ghost" title="Ainult sel päeval" onPress={() => { skipEvent(e.eventId!, day!); setAsk(false); }} />
-              <Btn small kind="danger" title="Iga nädal" onPress={() => removeEvent(e.eventId!)} />
+              <Btn small kind="ghost" title={tr("Ainult sel päeval", "Only on this day")} onPress={() => { skipEvent(e.eventId!, day!); setAsk(false); }} />
+              <Btn small kind="danger" title={tr("Iga nädal", "Every week")} onPress={() => removeEvent(e.eventId!)} />
             </>
           ) : (
-            <Btn small kind="danger" title="Jah, eemalda" onPress={() => removeEvent(e.eventId!)} />
+            <Btn small kind="danger" title={tr("Jah, eemalda", "Yes, remove")} onPress={() => removeEvent(e.eventId!)} />
           )}
-          <Btn small kind="ghost" title="Ei" onPress={() => setAsk(false)} />
+          <Btn small kind="ghost" title={tr("Ei", "No")} onPress={() => setAsk(false)} />
         </View>
       ) : null}
     </View>
@@ -100,7 +101,7 @@ export function TodayScreen({ onAdd }: { onAdd?: () => void }) {
     if (!was) return;
     const res = tick(id);
     if (res === "undone") {
-      fx.toast("Linnuke võetud ära.");
+      fx.toast(tr("Linnuke võetud ära.", "Tick removed."));
       return;
     }
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
@@ -110,7 +111,7 @@ export function TodayScreen({ onAdd }: { onAdd?: () => void }) {
     const left = active.length - doneN - 1;
     if (left <= 0) {
       fx.all();
-      fx.toast("Kõik tehtud! Tasa sõuad, kaugele jõuad. 🚣");
+      fx.toast(tr("Kõik tehtud! Tasa sõuad, kaugele jõuad. 🚣", "All done! Slow and steady gets you far. 🚣"));
     } else {
       fx.one();
       fx.toast(stepLine(left));
@@ -119,20 +120,21 @@ export function TodayScreen({ onAdd }: { onAdd?: () => void }) {
 
   function stepLine(left: number) {
     const r = state.reward;
-    const l = LINES[Math.floor(Math.random() * LINES.length)];
-    if (!r.on) return `${l} Veel ${left}.`;
-    if (r.per === "step") return `Kuldtäht ⭐ +${r.amount} ${r.unit}!`;
-    return `${l} Veel ${left} ja ${r.amount} ${r.unit} on sinu!`;
+    const lines = LINES();
+    const l = lines[Math.floor(Math.random() * lines.length)];
+    if (!r.on) return tr(`${l} Veel ${left}.`, `${l} ${left} to go.`);
+    if (r.per === "step") return tr(`Kuldtäht ⭐ +${r.amount} ${r.unit}!`, `Gold star ⭐ +${r.amount} ${r.unit}!`);
+    return tr(`${l} Veel ${left} ja ${r.amount} ${r.unit} on sinu!`, `${l} ${left} more and ${r.amount} ${r.unit} is yours!`);
   }
 
   if (offset !== 0) return <OtherDay offset={offset} setOffset={setOffset} />;
 
   return (
     <View>
-      <DayHead title="Täna" sub={longDate(day)} lessons={lessonsOn(state, day)} onPrev={() => setOffset(-1)} onNext={() => setOffset(1)} />
+      <DayHead title={tr("Täna", "Today")} sub={longDate(day)} lessons={lessonsOn(state, day)} onPrev={() => setOffset(-1)} onNext={() => setOffset(1)} />
       {doneN && next ? (
         <Muted style={{ marginTop: 6 }}>
-          {doneN === 1 ? "1 samm juba tehtud ✓" : `${doneN} sammu juba tehtud ✓`}
+          {doneN === 1 ? tr("1 samm juba tehtud ✓", "1 step already done ✓") : tr(`${doneN} sammu juba tehtud ✓`, `${doneN} steps already done ✓`)}
         </Muted>
       ) : null}
 
@@ -140,12 +142,12 @@ export function TodayScreen({ onAdd }: { onAdd?: () => void }) {
 
       {events.length ? <View style={{ gap: 8, marginTop: 12 }}>{events.map((e) => <EventRow key={e.key} e={e} day={day} />)}</View> : null}
       <Pressable accessibilityRole="button" onPress={() => setAdding(true)} style={st.addAct}>
-        <Text style={st.restTxt}>＋ Lisa trenn või muu oma asi</Text>
+        <Text style={st.restTxt}>{tr("＋ Lisa trenn või muu oma asi", "＋ Add practice or something of your own")}</Text>
       </Pressable>
 
       {next ? (
         <View style={st.now} accessible={false}>
-          <Text style={st.eyebrow}>Tee seda nüüd</Text>
+          <Text style={st.eyebrow}>{tr("Tee seda nüüd", "Do this now")}</Text>
           <H size={26} style={{ color: C.white }}>{next.title}</H>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
             <Text style={{ color: "#E6F4F2", fontFamily: F.body, fontSize: 15 }}>
@@ -155,20 +157,20 @@ export function TodayScreen({ onAdd }: { onAdd?: () => void }) {
           </View>
           {next.note ? <LinkText text={next.note} style={st.note} linkColor={C.sun} /> : null}
           <LinkList links={next.links} color={C.white} />
-          <Btn title="Tehtud" kind="sun" icon={<Tick color={C.onSun} />} onPress={() => doTick(next.id)} />
+          <Btn title={tr("Tehtud", "Done")} kind="sun" icon={<Tick color={C.onSun} />} onPress={() => doTick(next.id)} />
           <Pressable accessibilityRole="button" onPress={() => setTimerFor(next)} style={st.timerBtn}>
-            <Text style={{ color: C.white, fontFamily: F.bodyBold, fontSize: 16 }}>Käivita {next.minutes} min taimer</Text>
+            <Text style={{ color: C.white, fontFamily: F.bodyBold, fontSize: 16 }}>{tr(`Käivita ${next.minutes} min taimer`, `Start ${next.minutes} min timer`)}</Text>
           </Pressable>
         </View>
       ) : active.length ? (
         <Card style={{ marginTop: 16, alignItems: "center", backgroundColor: C.sunSoft }}>
-          <H size={28}>Päev on tehtud! 🎉</H>
+          <H size={28}>{tr("Päev on tehtud! 🎉", "The day is done! 🎉")}</H>
           <T style={{ textAlign: "center" }}>{doneMsg()}</T>
         </Card>
       ) : (
         <Card style={{ marginTop: 16, alignItems: "center" }}>
-          <H size={26}>Täna pole midagi plaanis</H>
-          <T style={{ textAlign: "center" }}>Puhka. Uued ülesanded ilmuvad siia, kui need tulevad.</T>
+          <H size={26}>{tr("Täna pole midagi plaanis", "Nothing planned today")}</H>
+          <T style={{ textAlign: "center" }}>{tr("Puhka. Uued ülesanded ilmuvad siia, kui need tulevad.", "Rest. New tasks will appear here when they come.")}</T>
         </Card>
       )}
 
@@ -180,13 +182,13 @@ export function TodayScreen({ onAdd }: { onAdd?: () => void }) {
             onPress={() => setShowRest(!showRest)}
             style={st.restBtn}
           >
-            <Text style={st.restTxt}>{showRest ? "Peida ülejäänud" : "Mis veel tänaseks?"}</Text>
+            <Text style={st.restTxt}>{showRest ? tr("Peida ülejäänud", "Hide the rest") : tr("Mis veel tänaseks?", "What else is there today?")}</Text>
           </Pressable>
           {showRest ? <RestList items={items.filter((x) => x !== next)} day={day} onTick={doTick} /> : null}
         </>
       ) : !next && items.length ? (
         <>
-          <Section>Tänased sammud</Section>
+          <Section>{tr("Tänased sammud", "Today's steps")}</Section>
           <RestList items={items} day={day} onTick={doTick} />
         </>
       ) : null}
@@ -194,7 +196,7 @@ export function TodayScreen({ onAdd }: { onAdd?: () => void }) {
       <MoodCard />
 
       {onAdd ? (
-        <Btn kind="ghost" title="＋ Lisa e-päevikust" onPress={onAdd} style={{ marginTop: 16 }} accessibilityHint="Kleebi või pildista kodutööde nimekiri" />
+        <Btn kind="ghost" title={tr("＋ Lisa e-päevikust", "＋ Add from e-diary")} onPress={onAdd} style={{ marginTop: 16 }} accessibilityHint={tr("Kleebi või pildista kodutööde nimekiri", "Paste or photograph the homework list")} />
       ) : null}
 
       <RetakeDayModal subject={askFor} onClose={() => setAskFor(null)} />
@@ -205,9 +207,9 @@ export function TodayScreen({ onAdd }: { onAdd?: () => void }) {
 
   function doneMsg() {
     const r = state.reward;
-    if (!r.on) return "Kõik sammud said tehtud. Puhka nüüd.";
-    if (r.per === "day" && full) return `+${r.amount} ${r.unit} on sinu. Puhka nüüd.`;
-    return `Täna kogusid ${rewardSummary(state, day).today} ${r.unit}. Puhka nüüd.`;
+    if (!r.on) return tr("Kõik sammud said tehtud. Puhka nüüd.", "All steps are done. Rest now.");
+    if (r.per === "day" && full) return tr(`+${r.amount} ${r.unit} on sinu. Puhka nüüd.`, `+${r.amount} ${r.unit} is yours. Rest now.`);
+    return tr(`Täna kogusid ${rewardSummary(state, day).today} ${r.unit}. Puhka nüüd.`, `Today you collected ${rewardSummary(state, day).today} ${r.unit}. Rest now.`);
   }
 }
 
@@ -227,7 +229,7 @@ export function ItemRow({ x, day, first, onTick, readOnly }: { x: TodayItem; day
       <Pressable
         accessibilityRole="checkbox"
         accessibilityState={{ checked: x.done, disabled: readOnly || x.excused }}
-        accessibilityLabel={(x.done ? "Võta linnuke ära: " : "Märgi tehtuks: ") + x.title}
+        accessibilityLabel={(x.done ? tr("Võta linnuke ära: ", "Remove tick: ") : tr("Märgi tehtuks: ", "Mark as done: ")) + x.title}
         disabled={readOnly || x.excused}
         onPress={onTick}
         hitSlop={8}
@@ -247,13 +249,13 @@ function DayHead({ title, sub, lessons, onPrev, onNext }: { title: string; sub: 
   return (
     <View>
       <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-        <NavBtn label="Eelmine päev" sym="‹" onPress={onPrev} />
+        <NavBtn label={tr("Eelmine päev", "Previous day")} sym="‹" onPress={onPrev} />
         <H size={36}>{title}</H>
-        <NavBtn label="Järgmine päev" sym="›" onPress={onNext} />
+        <NavBtn label={tr("Järgmine päev", "Next day")} sym="›" onPress={onNext} />
       </View>
       <Muted style={{ textAlign: "center", fontSize: 16 }}>{sub}</Muted>
       {lessons?.length ? (
-        <View accessible accessibilityLabel={`Tunnid: ${lessons.join(", ")}`} style={st.lessons}>
+        <View accessible accessibilityLabel={`${tr("Tunnid", "Lessons")}: ${lessons.join(", ")}`} style={st.lessons}>
           {lessons.map((l) => (
             <View key={l} style={st.lesson}>
               <Text style={st.lessonTxt}>{shortSubject(l)}</Text>
@@ -265,7 +267,7 @@ function DayHead({ title, sub, lessons, onPrev, onNext }: { title: string; sub: 
   );
 }
 
-const ACT_PRESETS = ["⚽ Trenn", "🎨 Huviring", "🎵 Muusikakool", "🩺 Arstiaeg", "🎂 Sünnipäev"];
+const ACT_PRESETS = () => [tr("⚽ Trenn", "⚽ Practice"), tr("🎨 Huviring", "🎨 Hobby club"), tr("🎵 Muusikakool", "🎵 Music school"), tr("🩺 Arstiaeg", "🩺 Doctor"), tr("🎂 Sünnipäev", "🎂 Birthday")];
 
 /** The student (or parent) adds their own thing for a day: practice, a hobby group, a doctor's visit … */
 function ActivityModal({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -284,19 +286,19 @@ function ActivityModal({ open, onClose }: { open: boolean; onClose: () => void }
   }, [open, day]);
   if (!open) return null;
   const save = () => {
-    if (!title.trim()) return fx.toast("Kirjuta, mis see on.");
+    if (!title.trim()) return fx.toast(tr("Kirjuta, mis see on.", "Write what it is."));
     addEvent({ title: title.trim(), day: on, time: time.trim(), weekly, activity: true });
-    fx.toast(on === day ? "Lisatud tänasesse päeva." : "Lisatud.");
+    fx.toast(on === day ? tr("Lisatud tänasesse päeva.", "Added to today.") : tr("Lisatud.", "Added."));
     onClose();
   };
   return (
     <Modal transparent animationType="slide" visible onRequestClose={onClose}>
-      <Pressable style={st.scrim} onPress={onClose} accessibilityLabel="Sulge">
+      <Pressable style={st.scrim} onPress={onClose} accessibilityLabel={tr("Sulge", "Close")}>
         <Pressable style={st.sheet} onPress={() => {}}>
-          <H size={24}>Soovid midagi veel lisada?</H>
-          <Muted>Trenn, huviring, arstiaeg või muu. See ei ole kodutöö: linnukest ega preemiat siin pole, see on päeva meeldetuletuseks.</Muted>
+          <H size={24}>{tr("Soovid midagi veel lisada?", "Want to add something else?")}</H>
+          <Muted>{tr("Trenn, huviring, arstiaeg või muu. See ei ole kodutöö: linnukest ega preemiat siin pole, see on päeva meeldetuletuseks.", "Practice, a hobby club, a doctor's visit or anything else. It is not homework: no tick or reward here, it is a reminder for the day.")}</Muted>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
-            {ACT_PRESETS.map((p) => (
+            {ACT_PRESETS().map((p) => (
               <Pressable
                 key={p}
                 accessibilityRole="button"
@@ -308,16 +310,16 @@ function ActivityModal({ open, onClose }: { open: boolean; onClose: () => void }
               </Pressable>
             ))}
           </View>
-          <Field label="Mis see on?" value={title} onChangeText={setTitle} placeholder="nt ⚽ Jalgpallitrenn" maxLength={60} style={{ flexGrow: 0, flexBasis: "auto" }} />
-          <Field label="Kellaaeg (kui tahad)" value={time} onChangeText={setTime} placeholder="nt 17:00–18:30" maxLength={20} style={{ flexGrow: 0, flexBasis: "auto" }} />
-          <DayPicker label="Päev" value={on} onChange={setOn} from={day} refDay={day} days={14} />
+          <Field label={tr("Mis see on?", "What is it?")} value={title} onChangeText={setTitle} placeholder={tr("nt ⚽ Jalgpallitrenn", "e.g. ⚽ Football practice")} maxLength={60} style={{ flexGrow: 0, flexBasis: "auto" }} />
+          <Field label={tr("Kellaaeg (kui tahad)", "Time (if you like)")} value={time} onChangeText={setTime} placeholder={tr("nt 17:00–18:30", "e.g. 17:00–18:30")} maxLength={20} style={{ flexGrow: 0, flexBasis: "auto" }} />
+          <DayPicker label={tr("Päev", "Day")} value={on} onChange={setOn} from={day} refDay={day} days={14} />
           <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-            <Switch value={weekly} onValueChange={setWeekly} trackColor={{ true: C.lake, false: C.line }} accessibilityLabel="Iga nädal samal päeval" />
-            <T>Iga nädal samal päeval</T>
+            <Switch value={weekly} onValueChange={setWeekly} trackColor={{ true: C.lake, false: C.line }} accessibilityLabel={tr("Iga nädal samal päeval", "Every week on the same day")} />
+            <T>{tr("Iga nädal samal päeval", "Every week on the same day")}</T>
           </View>
           <View style={{ flexDirection: "row", gap: 10, flexWrap: "wrap", marginTop: 4 }}>
-            <Btn title="Lisa" onPress={save} />
-            <Btn title="Tühista" kind="ghost" onPress={onClose} />
+            <Btn title={tr("Lisa", "Add")} onPress={save} />
+            <Btn title={tr("Tühista", "Cancel")} kind="ghost" onPress={onClose} />
           </View>
         </Pressable>
       </Pressable>
@@ -358,7 +360,7 @@ function OtherDay({ offset, setOffset }: { offset: number; setOffset: (n: number
   return (
     <View>
       <DayHead
-        title={offset < 0 ? "Eile" : "Homme"}
+        title={offset < 0 ? tr("Eile", "Yesterday") : tr("Homme", "Tomorrow")}
         sub={longDate(d)}
         lessons={lessonsOn(state, d)}
         onPrev={offset > 0 ? () => setOffset(0) : undefined}
@@ -367,23 +369,23 @@ function OtherDay({ offset, setOffset }: { offset: number; setOffset: (n: number
       {offset > 0 ? (
         <Card style={{ marginTop: 14, backgroundColor: C.violetSoft }}>
           <T style={{ fontSize: 15 }}>
-            See on homne plaan. Homme näed jälle ainult seda päeva.
+            {tr("See on homne plaan. Homme näed jälle ainult seda päeva.", "This is tomorrow's plan. Tomorrow you will again see only that day.")}
             {leftovers
-              ? " Tänasest pooleli jäänud sammud tulevad homme kõige ette." +
-                (state.reward.on && state.reward.per === "day" ? " Tänast päevapreemiat need enam ei too, sest see tuleb ainult samal päeval lõpetatud päeva eest." : "")
+              ? tr(" Tänasest pooleli jäänud sammud tulevad homme kõige ette.", " Steps left unfinished today come first tomorrow.") +
+                (state.reward.on && state.reward.per === "day" ? tr(" Tänast päevapreemiat need enam ei too, sest see tuleb ainult samal päeval lõpetatud päeva eest.", " They no longer earn today's day reward, because it only comes for a day finished on that same day.") : "")
               : ""}
           </T>
         </Card>
       ) : (
         <Muted style={{ marginTop: 10, textAlign: "center" }}>
-          {items.length ? (dayFull(state, d) ? "Terve päev tehtud samal päeval ✓" : `${items.filter((x) => x.done).length} / ${items.length} tehtud`) : "Eile polnud midagi plaanis."}
+          {items.length ? (dayFull(state, d) ? tr("Terve päev tehtud samal päeval ✓", "Whole day done on the day ✓") : `${items.filter((x) => x.done).length} / ${items.length} ${tr("tehtud", "done")}`) : tr("Eile polnud midagi plaanis.", "Nothing was planned yesterday.")}
         </Muted>
       )}
       {events.length ? <View style={{ gap: 8, marginTop: 12 }}>{events.map((e) => <EventRow key={e.key} e={e} day={offset > 0 ? d : undefined} />)}</View> : null}
       {items.length ? (
         <>
           <Section>
-            {offset < 0 ? "Eilsed sammud" : "Homsed sammud"}
+            {offset < 0 ? tr("Eilsed sammud", "Yesterday's steps") : tr("Homsed sammud", "Tomorrow's steps")}
           </Section>
           <Card style={{ paddingVertical: 4, gap: 0 }}>
             {items.map((x, i) => (
@@ -393,7 +395,7 @@ function OtherDay({ offset, setOffset }: { offset: number; setOffset: (n: number
         </>
       ) : null}
       <View style={{ marginTop: 18, alignItems: "center" }}>
-        <Btn small kind="ghost" title="Tagasi tänase juurde" onPress={() => setOffset(0)} style={{ alignSelf: "center" }} />
+        <Btn small kind="ghost" title={tr("Tagasi tänase juurde", "Back to today")} onPress={() => setOffset(0)} style={{ alignSelf: "center" }} />
       </View>
     </View>
   );
@@ -411,25 +413,25 @@ function RewardCard({ open, setOpen }: { open: boolean; setOpen: (b: boolean) =>
   if (r.goal > 0) {
     const need = Math.max(0, r.goal - sum.balance);
     big = `${Math.min(sum.balance, r.goal)} / ${r.goal} ${r.unit}`;
-    line = need ? `Veel ${need} ${r.unit} ja ${r.name} on käes` : `${r.name} on käes! 🎉`;
+    line = need ? tr(`Veel ${need} ${r.unit} ja ${r.name} on käes`, `${need} ${r.unit} more and ${r.name} is yours`) : tr(`${r.name} on käes! 🎉`, `${r.name} is yours! 🎉`);
   } else {
     big = `${sum.balance} ${r.unit}`;
     line =
       r.per === "step"
-        ? `Iga linnuke = +${r.amount} ${r.unit}`
+        ? tr(`Iga linnuke = +${r.amount} ${r.unit}`, `Every tick = +${r.amount} ${r.unit}`)
         : full
-          ? `Tänane +${r.amount} ${r.unit} on käes!`
+          ? tr(`Tänane +${r.amount} ${r.unit} on käes!`, `Today's +${r.amount} ${r.unit} is yours!`)
           : items.length
-            ? `Veel ${left} ja täna +${r.amount} ${r.unit}`
+            ? tr(`Veel ${left} ja täna +${r.amount} ${r.unit}`, `${left} more and +${r.amount} ${r.unit} today`)
             : `${r.name}`;
   }
   const m = mondayOf(day);
   const rules =
-    (r.per === "step" ? "Iga tehtud samm" : "Kõik päeva ülesanded tehtud samal päeval") +
+    (r.per === "step" ? tr("Iga tehtud samm", "Every step done") : tr("Kõik päeva ülesanded tehtud samal päeval", "All of the day's tasks done on that day")) +
     ` → +${r.amount} ${r.unit}.` +
     (r.goal > 0 ? ` ${r.goal} ${r.unit} → ${r.name}.` : "") +
-    (r.bonus > 0 ? ` Terve nädal (E–P) samal päeval tehtud → +${r.bonus} ${r.unit} boonus.` : "") +
-    " Reeglid paneb paika lapsevanem.";
+    (r.bonus > 0 ? tr(` Terve nädal (E–P) samal päeval tehtud → +${r.bonus} ${r.unit} boonus.`, ` Whole week (Mon–Sun) done on the day → +${r.bonus} ${r.unit} bonus.`) : "") +
+    tr(" Reeglid paneb paika lapsevanem.", " The parent sets the rules.");
   return (
     <Card style={{ marginTop: 14, gap: 10 }}>
       <Pressable
@@ -445,7 +447,7 @@ function RewardCard({ open, setOpen }: { open: boolean; setOpen: (b: boolean) =>
       {open ? (
         <>
           <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-            {WEEKDAY_SHORT.map((w, i) => {
+            {weekdayShort().map((w, i) => {
               const d = addDays(m, i);
               const ok = dayFull(state, d);
               const cur = d === day;
@@ -460,7 +462,7 @@ function RewardCard({ open, setOpen }: { open: boolean; setOpen: (b: boolean) =>
             })}
           </View>
           {r.bonus > 0 ? (
-            <Muted>{weekStillPossible(state, day) ? `Terve nädal → +${r.bonus} ${r.unit}` : "Selle nädala boonus jäi seekord saamata. Uus nädal, uus võimalus."}</Muted>
+            <Muted>{weekStillPossible(state, day) ? tr(`Terve nädal → +${r.bonus} ${r.unit}`, `Whole week → +${r.bonus} ${r.unit}`) : tr("Selle nädala boonus jäi seekord saamata. Uus nädal, uus võimalus.", "No bonus this week. New week, new chance.")}</Muted>
           ) : null}
           <Muted>{rules}</Muted>
         </>
@@ -482,10 +484,10 @@ function MoodCard() {
   const tomorrowLight = state.lighter?.includes(addDays(day, 1));
   return (
     <Card style={{ marginTop: 18, gap: 10 }}>
-      <H size={20}>Kuidas tänane päev tundus?</H>
-      <Muted>Ainult sinu jaoks. Lapsevanem seda ei näe.</Muted>
+      <H size={20}>{tr("Kuidas tänane päev tundus?", "How did today feel?")}</H>
+      <Muted>{tr("Ainult sinu jaoks. Lapsevanem seda ei näe.", "Only for you. Your parent doesn't see it.")}</Muted>
       <View style={{ flexDirection: "row", gap: 8 }}>
-        {MOODS.map((o) => {
+        {MOODS().map((o) => {
           const on = mood === o.m;
           return (
             <Pressable
@@ -504,41 +506,41 @@ function MoodCard() {
       </View>
       {offer ? (
         <View style={{ gap: 8 }}>
-          <T style={{ fontSize: 15 }}>Viimased päevad on olnud rasked. Kas teeme homse päeva kergemaks? Osa töid liigub hilisematele päevadele, kui tähtaeg lubab.</T>
+          <T style={{ fontSize: 15 }}>{tr("Viimased päevad on olnud rasked. Kas teeme homse päeva kergemaks? Osa töid liigub hilisematele päevadele, kui tähtaeg lubab.", "The last few days have been hard. Shall we make tomorrow lighter? Some work moves to later days if the deadline allows.")}</T>
           <Btn
             small
-            title="Jah, kergem homme"
+            title={tr("Jah, kergem homme", "Yes, lighter tomorrow")}
             onPress={() => {
               lighterTomorrow();
-              fx.toast("Homme on kergem päev.");
+              fx.toast(tr("Homme on kergem päev.", "Tomorrow is a lighter day."));
             }}
           />
         </View>
       ) : tomorrowLight ? (
-        <Muted>Homme on kergem päev.</Muted>
+        <Muted>{tr("Homme on kergem päev.", "Tomorrow is a lighter day.")}</Muted>
       ) : null}
       {askShare ? (
         <View style={st.share}>
-          <T bold style={{ fontSize: 16 }}>Viimased nädalad on olnud väga rasked. Kas tahad, et lapsevanem teaks?</T>
-          <T style={{ fontSize: 15 }}>Kui ütled jah, näeb lapsevanem oma vaates ainult seda lauset: „Viimased nädalad on olnud rasked.“ Sinu igapäevaseid vastuseid ta ei näe. Võid selle ka hiljem tagasi võtta.</T>
+          <T bold style={{ fontSize: 16 }}>{tr("Viimased nädalad on olnud väga rasked. Kas tahad, et lapsevanem teaks?", "The last few weeks have been very hard. Do you want your parent to know?")}</T>
+          <T style={{ fontSize: 15 }}>{tr("Kui ütled jah, näeb lapsevanem oma vaates ainult seda lauset: „Viimased nädalad on olnud rasked.“ Sinu igapäevaseid vastuseid ta ei näe. Võid selle ka hiljem tagasi võtta.", "If you say yes, your parent sees only this sentence in their view: “The last few weeks have been hard.” They don't see your daily answers. You can take it back later.")}</T>
           <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
-            <Btn small title="Jah, las lapsevanem teab" onPress={() => { answerShare(true); fx.toast("Lapsevanem saab teada. Hea, et ütlesid."); }} />
-            <Btn small kind="ghost" title="Ei, praegu mitte" onPress={() => { answerShare(false); setSaidNo(true); }} />
+            <Btn small title={tr("Jah, las lapsevanem teab", "Yes, let my parent know")} onPress={() => { answerShare(true); fx.toast(tr("Lapsevanem saab teada. Hea, et ütlesid.", "Your parent will know. Good that you said it.")); }} />
+            <Btn small kind="ghost" title={tr("Ei, praegu mitte", "No, not now")} onPress={() => { answerShare(false); setSaidNo(true); }} />
           </View>
         </View>
       ) : null}
       {state.moodNote ? (
         <View style={{ gap: 6 }}>
-          <Muted>Lapsevanem saab teada, et viimased nädalad on olnud rasked. Muud ta ei näe.</Muted>
-          <Btn small kind="ghost" title="Võta tagasi" onPress={() => { clearShare(); fx.toast("Võetud tagasi. Lapsevanem seda ei näe."); }} style={{ alignSelf: "flex-start" }} />
+          <Muted>{tr("Lapsevanem saab teada, et viimased nädalad on olnud rasked. Muud ta ei näe.", "Your parent will know that the last few weeks have been hard. Nothing else.")}</Muted>
+          <Btn small kind="ghost" title={tr("Võta tagasi", "Take it back")} onPress={() => { clearShare(); fx.toast(tr("Võetud tagasi. Lapsevanem seda ei näe.", "Taken back. Your parent won't see it.")); }} style={{ alignSelf: "flex-start" }} />
         </View>
       ) : saidNo ? (
-        <T style={{ fontSize: 15 }}>Selge, see jääb sinu teada. Kui tahad, räägi kellegagi, keda usaldad: sõbra, klassijuhataja või kooli tugispetsialistiga.</T>
+        <T style={{ fontSize: 15 }}>{tr("Selge, see jääb sinu teada. Kui tahad, räägi kellegagi, keda usaldad: sõbra, klassijuhataja või kooli tugispetsialistiga.", "OK, this stays with you. If you want, talk to someone you trust: a friend, your class teacher or the school support staff.")}</T>
       ) : null}
       {heavy ? (
         <View style={{ gap: 6 }}>
-          <T style={{ fontSize: 15 }}>Kui on raske, räägi kellegagi, keda usaldad. Siit leiad ka abi:</T>
-          {HELP_LINKS.map((l) => (
+          <T style={{ fontSize: 15 }}>{tr("Kui on raske, räägi kellegagi, keda usaldad. Siit leiad ka abi:", "If things are hard, talk to someone you trust. You can also find help here:")}</T>
+          {HELP_LINKS().map((l) => (
             <Pressable key={l.url} accessibilityRole="link" onPress={() => Linking.openURL(l.url).catch(() => {})} style={{ paddingVertical: 6, minHeight: 44, justifyContent: "center" }}>
               <Text style={{ fontFamily: F.bodyBold, fontSize: 16, color: C.lakeInk, textDecorationLine: "underline" }}>{l.title}</Text>
               <Muted style={{ fontSize: 13 }}>{l.sub}</Muted>
@@ -559,24 +561,24 @@ function RetakeDayModal({ subject, onClose }: { subject: string | null; onClose:
   if (!subject) return null;
   return (
     <Modal transparent animationType="slide" visible onRequestClose={onClose}>
-      <Pressable style={st.scrim} onPress={onClose} accessibilityLabel="Sulge">
+      <Pressable style={st.scrim} onPress={onClose} accessibilityLabel={tr("Sulge", "Close")}>
         <Pressable style={st.sheet} onPress={() => {}}>
           <Text style={[st.eyebrow, { color: C.lakeInk }]}>{subject}</Text>
-          <H size={24}>Mis päeval järeltöö on?</H>
-          <T>Vali päev, milles õpetajaga kokku leppisid. TASA jagab kordamise päevade peale enne seda.</T>
-          <DayPicker label="Järeltöö päev" value={due ?? ""} onChange={setDue} from={addDays(day, 1)} refDay={day} days={21} />
+          <H size={24}>{tr("Mis päeval järeltöö on?", "What day is the retake?")}</H>
+          <T>{tr("Vali päev, milles õpetajaga kokku leppisid. TASA jagab kordamise päevade peale enne seda.", "Pick the day you agreed with your teacher. TASA spreads the revision over the days before it.")}</T>
+          <DayPicker label={tr("Järeltöö päev", "Retake day")} value={due ?? ""} onChange={setDue} from={addDays(day, 1)} refDay={day} days={21} />
           <View style={{ flexDirection: "row", gap: 10, flexWrap: "wrap", marginTop: 8 }}>
             <Btn
-              title="Lisa plaani"
+              title={tr("Lisa plaani", "Add to plan")}
               disabled={!due}
               onPress={() => {
                 if (!due) return;
                 studentRetake(subject, due);
-                fx.toast("Järeltöö on plaanis.");
+                fx.toast(tr("Järeltöö on plaanis.", "The retake is in the plan."));
                 onClose();
               }}
             />
-            <Btn title="Veel ei tea" kind="ghost" onPress={onClose} />
+            <Btn title={tr("Veel ei tea", "Don't know yet")} kind="ghost" onPress={onClose} />
           </View>
         </Pressable>
       </Pressable>
@@ -600,17 +602,17 @@ function TimerModal({ item, onClose, onDone }: { item: TodayItem | null; onClose
   const ss = String(left % 60).padStart(2, "0");
   return (
     <Modal transparent animationType="slide" visible onRequestClose={onClose}>
-      <Pressable style={st.scrim} onPress={onClose} accessibilityLabel="Sulge">
+      <Pressable style={st.scrim} onPress={onClose} accessibilityLabel={tr("Sulge", "Close")}>
         <Pressable style={st.sheet} onPress={() => {}}>
-          <Text style={[st.eyebrow, { color: C.lakeInk, textAlign: "center" }]}>Fookuse aeg</Text>
+          <Text style={[st.eyebrow, { color: C.lakeInk, textAlign: "center" }]}>{tr("Fookuse aeg", "Focus time")}</Text>
           <H size={24} style={{ textAlign: "center" }}>{item.title}</H>
-          <Text style={st.big} accessibilityLabel={`${Math.ceil(left / 60)} minutit jäänud`}>
-            {left ? `${mm}:${ss}` : "Aeg läbi!"}
+          <Text style={st.big} accessibilityLabel={tr(`${Math.ceil(left / 60)} minutit jäänud`, `${Math.ceil(left / 60)} minutes left`)}>
+            {left ? `${mm}:${ss}` : tr("Aeg läbi!", "Time's up!")}
           </Text>
-          <T style={{ textAlign: "center" }}>Pane telefon eemale. Kui aeg saab läbi, tee 5 min pausi.</T>
+          <T style={{ textAlign: "center" }}>{tr("Pane telefon eemale. Kui aeg saab läbi, tee 5 min pausi.", "Put the phone away. When the time is up, take a 5 min break.")}</T>
           <View style={{ flexDirection: "row", gap: 10, justifyContent: "center", marginTop: 8 }}>
-            <Btn title="Tehtud" icon={<Tick />} onPress={() => onDone(item.id)} />
-            <Btn title="Sulge" kind="ghost" onPress={onClose} />
+            <Btn title={tr("Tehtud", "Done")} icon={<Tick />} onPress={() => onDone(item.id)} />
+            <Btn title={tr("Sulge", "Close")} kind="ghost" onPress={onClose} />
           </View>
         </Pressable>
       </Pressable>

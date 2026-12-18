@@ -10,6 +10,7 @@
 import type { Day } from "./dates";
 import { emptyState } from "./state";
 import type { AppState } from "./types";
+import { tr } from "./i18n";
 
 const FORMAT = 1;
 const MARK = "tasa-varukoopia";
@@ -23,7 +24,7 @@ export interface BackupFile {
 }
 
 export function makeBackup(s: AppState, savedOn: Day, appVersion: string): string {
-  const { pinHash, pinSalt, moods, moodAsked, moodNote, ...data } = s;
+  const { pinHash, pinSalt, moods, moodAsked, moodNote, lang, ...data } = s;
   const file: BackupFile = { app: MARK, format: FORMAT, appVersion, savedOn, data };
   return JSON.stringify(file, null, 1);
 }
@@ -45,12 +46,12 @@ export function readBackup(text: string, current: AppState, t: Day): Restored {
   try {
     f = JSON.parse(text);
   } catch {
-    return { ok: false, why: "See ei ole TASA varukoopia fail." };
+    return { ok: false, why: tr("See ei ole TASA varukoopia fail.", "This is not a TASA backup file.") };
   }
-  if (!f || f.app !== MARK || !f.data || typeof f.data !== "object") return { ok: false, why: "See ei ole TASA varukoopia fail." };
-  if ((f.format ?? 0) > FORMAT) return { ok: false, why: "Varukoopia on tehtud uuema TASA versiooniga. Uuenda rakendust ja proovi uuesti." };
+  if (!f || f.app !== MARK || !f.data || typeof f.data !== "object") return { ok: false, why: tr("See ei ole TASA varukoopia fail.", "This is not a TASA backup file.") };
+  if ((f.format ?? 0) > FORMAT) return { ok: false, why: tr("Varukoopia on tehtud uuema TASA versiooniga. Uuenda rakendust ja proovi uuesti.", "The backup was made with a newer TASA version. Update the app and try again.") };
   const d = f.data as Partial<AppState>;
-  if (!Array.isArray(d.assignments) || !d.child || typeof d.child.name !== "string") return { ok: false, why: "Varukoopia fail on vigane." };
+  if (!Array.isArray(d.assignments) || !d.child || typeof d.child.name !== "string") return { ok: false, why: tr("Varukoopia fail on vigane.", "The backup file is damaged.") };
   const state: AppState = {
     ...emptyState(t),
     ...d,
@@ -61,6 +62,7 @@ export function readBackup(text: string, current: AppState, t: Day): Restored {
     moods: current.moods,
     moodAsked: current.moodAsked,
     moodNote: current.moodNote,
+    lang: current.lang,
   } as AppState;
   return { ok: true, state, savedOn: (f.savedOn as Day) ?? t, tasks: d.assignments.length };
 }
