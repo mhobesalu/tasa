@@ -62,24 +62,28 @@ if valid:
 else:
     print("NO VALID 1.0.0 BUILD YET", [x["attributes"]["processingState"] for x in builds])
 
-# screenshots (6.7"/6.9" iPhone, 1290x2796)
+# screenshots: iPhone 6.7"/6.9" (1290x2796) and iPad 13" (2048x2732)
 sets = call("GET", f"/appStoreVersionLocalizations/{lid}/appScreenshotSets")["data"]
-s = next((x for x in sets if x["attributes"]["screenshotDisplayType"] == "APP_IPHONE_67"), None)
-if s:
-    for old in call("GET", f"/appScreenshotSets/{s['id']}/appScreenshots")["data"]:
-        call("DELETE", f"/appScreenshots/{old['id']}")
-else:
-    s = call("POST", "/appScreenshotSets", {"data": {"type": "appScreenshotSets", "attributes": {"screenshotDisplayType": "APP_IPHONE_67"},
-             "relationships": {"appStoreVersionLocalization": {"data": {"type": "appStoreVersionLocalizations", "id": lid}}}}})["data"]
-for f in sorted(HERE.glob("ios-*.png")):
-    data = f.read_bytes()
-    shot = call("POST", "/appScreenshots", {"data": {"type": "appScreenshots", "attributes": {"fileName": f.name, "fileSize": len(data)},
-                "relationships": {"appScreenshotSet": {"data": {"type": "appScreenshotSets", "id": s["id"]}}}}})["data"]
-    for op in shot["attributes"]["uploadOperations"]:
-        part = data[op["offset"]: op["offset"] + op["length"]]
-        r = requests.request(op["method"], op["url"], data=part, headers={h["name"]: h["value"] for h in op["requestHeaders"]})
-        r.raise_for_status()
-    call("PATCH", f"/appScreenshots/{shot['id']}", {"data": {"type": "appScreenshots", "id": shot["id"],
-         "attributes": {"uploaded": True, "sourceFileChecksum": hashlib.md5(data).hexdigest()}}})
-    print("uploaded", f.name)
+for prefix, kind in (("ios-", "APP_IPHONE_67"), ("ipad-", "APP_IPAD_PRO_3GEN_129")):
+    files = sorted(HERE.glob(prefix + "*.png"))
+    if not files:
+        continue
+    s = next((x for x in sets if x["attributes"]["screenshotDisplayType"] == kind), None)
+    if s:
+        for old in call("GET", f"/appScreenshotSets/{s['id']}/appScreenshots")["data"]:
+            call("DELETE", f"/appScreenshots/{old['id']}")
+    else:
+        s = call("POST", "/appScreenshotSets", {"data": {"type": "appScreenshotSets", "attributes": {"screenshotDisplayType": kind},
+                 "relationships": {"appStoreVersionLocalization": {"data": {"type": "appStoreVersionLocalizations", "id": lid}}}}})["data"]
+    for f in files:
+        data = f.read_bytes()
+        shot = call("POST", "/appScreenshots", {"data": {"type": "appScreenshots", "attributes": {"fileName": f.name, "fileSize": len(data)},
+                    "relationships": {"appScreenshotSet": {"data": {"type": "appScreenshotSets", "id": s["id"]}}}}})["data"]
+        for op in shot["attributes"]["uploadOperations"]:
+            part = data[op["offset"]: op["offset"] + op["length"]]
+            r = requests.request(op["method"], op["url"], data=part, headers={h["name"]: h["value"] for h in op["requestHeaders"]})
+            r.raise_for_status()
+        call("PATCH", f"/appScreenshots/{shot['id']}", {"data": {"type": "appScreenshots", "id": shot["id"],
+             "attributes": {"uploaded": True, "sourceFileChecksum": hashlib.md5(data).hexdigest()}}})
+        print("uploaded", kind, f.name)
 print("DONE (not submitted)")
