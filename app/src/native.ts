@@ -19,6 +19,7 @@ interface Block { text: string; frame?: Frame; lines?: Line[] }
 
 /** Put between screenshots so the reader knows where one picture ends. */
 import { SHOT_BREAK as SHOT_BREAK_LINE } from "./importText";
+import { tr } from "./i18n";
 
 /**
  * Lines in reading order. Pieces on the same row (a subject and its "1 h" or
@@ -124,7 +125,7 @@ export async function syncReminder(on: boolean, hour: number): Promise<void> {
     if (!on || !(await N.getPermissionsAsync()).granted) return;
     await N.scheduleNotificationAsync({
       identifier: REMINDER_ID,
-      content: { title: "TASA", body: "Lisa homsed kodutööd: kopeeri või pildista e-päevik.", data: { open: "quickAdd" } },
+      content: { title: "TASA", body: tr("Lisa homsed kodutööd: kopeeri või pildista e-päevik.", "Add tomorrow's homework: copy or photograph the e-diary."), data: { open: "quickAdd" } },
       trigger: { type: N.SchedulableTriggerInputTypes.DAILY, hour, minute: 0 },
     });
   } catch {}
@@ -173,7 +174,7 @@ export async function shareFile(name: string, text: string): Promise<boolean> {
   if (f.exists) f.delete();
   f.create();
   f.write(text);
-  await Sharing.shareAsync(f.uri, { mimeType: "application/json", dialogTitle: "Salvesta TASA varukoopia", UTI: "public.json" });
+  await Sharing.shareAsync(f.uri, { mimeType: "application/json", dialogTitle: tr("Salvesta TASA varukoopia", "Save TASA backup"), UTI: "public.json" });
   return true;
 }
 

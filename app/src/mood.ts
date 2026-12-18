@@ -3,18 +3,19 @@
 // they want the parent to know. Only a "yes" shows the parent one sentence. It never diagnoses anything.
 import { addDays, type Day } from "./dates";
 import type { AppState, Mood } from "./types";
+import { tr } from "./i18n";
 
-export const MOODS: { m: Mood; face: string; label: string }[] = [
-  { m: 1, face: "😊", label: "Hästi" },
-  { m: 2, face: "🙂", label: "Okei" },
-  { m: 3, face: "😕", label: "Raske" },
-  { m: 4, face: "😣", label: "Väga raske" },
+export const MOODS = (): { m: Mood; face: string; label: string }[] => [
+  { m: 1, face: "😊", label: tr("Hästi", "Good") },
+  { m: 2, face: "🙂", label: tr("Okei", "Okay") },
+  { m: 3, face: "😕", label: tr("Raske", "Hard") },
+  { m: 4, face: "😣", label: tr("Väga raske", "Very hard") },
 ];
 
-export const HELP_LINKS = [
-  { title: "Peaasjad.ee", sub: "Nõu ja abi, kui on raske", url: "https://peaasjad.ee" },
-  { title: "Lasteabi 116 111", sub: "Tasuta, ööpäev läbi. Saab ka kirjutada", url: "https://www.lasteabi.ee" },
-  { title: "How We Feel", sub: "Tasuta rakendus tunnete märkamiseks", url: "https://howwefeel.org" },
+export const HELP_LINKS = () => [
+  { title: "Peaasjad.ee", sub: tr("Nõu ja abi, kui on raske", "Advice and help when things are hard"), url: "https://peaasjad.ee" },
+  { title: "Lasteabi 116 111", sub: tr("Tasuta, ööpäev läbi. Saab ka kirjutada", "Free, day and night. You can also write"), url: "https://www.lasteabi.ee" },
+  { title: "How We Feel", sub: tr("Tasuta rakendus tunnete märkamiseks", "Free app for noticing your feelings"), url: "https://howwefeel.org" },
 ];
 
 /** True when two of the last three days (today included) felt heavy and tomorrow is not lighter yet. */
@@ -42,11 +43,11 @@ export function makeLighter(s: AppState, d: Day): AppState {
 
 /** Looked at for "Kas tahad, et lapsevanem teaks?": the last two weeks. */
 export const SHARE_WINDOW = 14;
-/** How many "Väga raske" days in those two weeks, at least 2 in each week, before the student is asked. */
+/** How many tr("Väga raske", "Very hard") days in those two weeks, at least 2 in each week, before the student is asked. */
 export const SHARE_MIN = 5;
 
 /**
- * True when the student picked "Väga raske" today and on many days over the last two weeks
+ * True when the student picked tr("Väga raske", "Very hard") today and on many days over the last two weeks
  * (so it isn't one bad week), nothing is shared already, and they weren't asked in the last two weeks.
  */
 export function offerShare(s: Pick<AppState, "moods" | "moodAsked" | "moodNote">, day: Day): boolean {

@@ -1,5 +1,6 @@
 import type { Day } from "./dates";
 import type { AppState } from "./types";
+import { tr } from "./i18n";
 
 export function emptyState(t: Day): AppState {
   return {
@@ -14,7 +15,7 @@ export function emptyState(t: Day): AppState {
     done: {},
     excused: {},
     days: {},
-    reward: { on: true, name: "Ekraaniaeg", unit: "minutit", per: "step", amount: 10, goal: 0, bonus: 0, since: t },
+    reward: { on: true, name: tr("Ekraaniaeg", "Screen time"), unit: tr("minutit", "minutes"), per: "step", amount: 10, goal: 0, bonus: 0, since: t },
     payouts: [],
     seq: 0,
   };

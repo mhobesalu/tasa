@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import React from "react";
 import { Linking, Pressable, Text, View, type StyleProp, type TextStyle } from "react-native";
 import { linkLabel, splitLinks } from "../links";
@@ -29,7 +30,7 @@ export function LinkList({ links, color = C.lakeInk }: { links?: string[]; color
   return (
     <View style={{ gap: 2 }}>
       {links.map((u) => (
-        <Pressable key={u} accessibilityRole="link" accessibilityLabel={`Ava link ${linkLabel(u)}`} onPress={() => open(u)} style={{ minHeight: 40, justifyContent: "center" }}>
+        <Pressable key={u} accessibilityRole="link" accessibilityLabel={`${tr("Ava link", "Open link")} ${linkLabel(u)}`} onPress={() => open(u)} style={{ minHeight: 40, justifyContent: "center" }}>
           <Text style={{ color, fontFamily: F.bodyBold, fontSize: 15, textDecorationLine: "underline" }} numberOfLines={1}>
             🔗 {linkLabel(u)}
           </Text>

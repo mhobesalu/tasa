@@ -2,6 +2,8 @@
 // Newest first. Every app change that reaches a build adds a line here (and in CHANGELOG.md).
 // Write for parents, in plain Estonian. Security and privacy fixes are described in general
 // terms only ("Turva- ja privaatsusparandused"), never how a weakness worked.
+import { getLang } from "./i18n";
+
 // The first entry's version must match "version" in app.json (a test checks this).
 
 export interface Release {
@@ -9,9 +11,28 @@ export interface Release {
   /** when the build went out, as shown to parents */
   date: string;
   changes: string[];
+  /** the same changes in English (from 1.1.0); older entries show the Estonian text */
+  en?: string[];
+}
+
+/** The changes in the app language. */
+export function changesFor(r: Release): string[] {
+  return getLang() === "en" && r.en ? r.en : r.changes;
 }
 
 export const CHANGELOG: Release[] = [
+  {
+    version: "1.1.0",
+    date: "detsember 2026",
+    changes: [
+      "TASA on nüüd ka inglise keeles. Keele valid iga vaate ülaosas lipuga nupust (EE / EN). Alguses järgib TASA telefoni keelt.",
+      "Lapsevanema vaate nupul on nüüd hammasratas, nagu seadetel ikka.",
+    ],
+    en: [
+      "TASA is now also in English. Pick the language with the flag button (EE / EN) at the top of every screen. At first TASA follows the phone's language.",
+      "The parent view button now has a gear icon, like settings usually do.",
+    ],
+  },
   {
     version: "1.0.0",
     date: "detsember 2026",

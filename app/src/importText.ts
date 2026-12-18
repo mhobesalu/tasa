@@ -4,6 +4,7 @@
 // TASA only copies what the school wrote. It never makes up or solves tasks.
 
 import { joinWrapped, tidyBreaks, withoutLinks } from "./links";
+import { tr } from "./i18n";
 import { addDays, diffDays, relDate, toDay, weekdayIndex, type Day } from "./dates";
 import { cleanSubject, isSubjectName } from "./subjects";
 import type { Assignment, Kind } from "./types";
@@ -354,7 +355,7 @@ export type MessageAction =
 
 /** Button text for a task from a message: says the deadline, which can be changed after adding. */
 export function reminderLabel(a: Extract<MessageAction, { type: "reminder" }>, t: Day): string {
-  return `${a.homework ? "Lisa kodutööna" : "Lisa meeldetuletus"}, tähtaeg ${relDate(a.due, t)}`;
+  return `${a.homework ? tr("Lisa kodutööna", "Add as homework") : tr("Lisa meeldetuletus", "Add a reminder")}, ${tr("tähtaeg", "due")} ${relDate(a.due, t)}`;
 }
 
 export interface ParsedMessage {
@@ -459,7 +460,7 @@ export function parseMessage(raw: string, t: Day, assignments: Assignment[]): Pa
   const byDay = when ? tests.filter((a) => a.due === when) : [];
   const target = bySubject.find((a) => !when || a.due === when) ?? (byDay.length === 1 ? byDay[0] : bySubject[0]);
   if (target && /kontrolltöö|tasemekontroll|test|järeltöö|kordamis|kordamine|tööks|tööle/i.test(text)) {
-    actions.push({ type: "attach", aid: target.id, label: `${target.subject}: ${target.kind === "retake" ? "järeltöö" : "kontrolltöö"} ${target.due}` });
+    actions.push({ type: "attach", aid: target.id, label: `${target.subject}: ${target.kind === "retake" ? tr("järeltöö", "retake") : tr("kontrolltöö", "test")} ${target.due}` });
   }
 
   // A time to be somewhere? Offer a fixed appointment.
