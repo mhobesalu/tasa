@@ -9,6 +9,12 @@ Rules for whoever changes the app (people and coding agents):
 - When a build goes to TestFlight / Google Play with new changes, raise `version` in `app.json` and start a new entry with the same number (a test checks they match).
 - Write for parents, in plain words. Describe security and privacy fixes only in general terms ("Turva- ja privaatsusparandused"), never how a weakness worked.
 
+## 1.0.0 (December 2026)
+
+- TASA is now free for all families on the App Store and Google Play (no longer test builds only).
+- Setup asks the parent to confirm consent (parent or guardian, agrees to the privacy policy) and that the student agrees to use TASA.
+- The parent view ("Andmed ja privaatsus") links to the privacy policy.
+
 ## 0.4.1 (November 2026)
 
 - The window for adding your own activity is now titled "Soovid midagi veel lisada?".

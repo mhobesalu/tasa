@@ -13,6 +13,15 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: "1.0.0",
+    date: "detsember 2026",
+    changes: [
+      "TASA on nüüd kõigile peredele tasuta App Store'is ja Google Plays.",
+      "Seadistamisel kinnitab lapsevanem oma nõusoleku ja õpilane, et ta on TASA kasutamisega nõus.",
+      "Lapsevanema vaates „Andmed ja privaatsus“ on link privaatsustingimustele.",
+    ],
+  },
+  {
     version: "0.4.1",
     date: "november 2026",
     changes: [

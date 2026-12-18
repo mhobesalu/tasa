@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from "react-native";
+import { Linking, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from "react-native";
 import { useCelebrate } from "../components/Celebrate";
 import { DayPicker } from "../components/DayPicker";
 import { PagesAsk } from "../components/PagesAsk";
@@ -9,7 +9,7 @@ import { dayItems, rewardSummary, weekStats } from "../logic";
 import { BUDGETS, numList, parseReview, rangeText, READING, stepsOf } from "../planner";
 import { useStore } from "../store";
 import { LinkList } from "../components/Links";
-import { findLinks } from "../links";
+import { findLinks, PRIVACY_URL } from "../links";
 import { APP_VERSION, CHANGELOG } from "../changelog";
 import { backupName, makeBackup, readBackup, type Restored } from "../backup";
 import { EntryEditor, LinksField } from "./EntryEditor";
@@ -584,6 +584,9 @@ function MoodNoteNotice() {
       ].map((t) => (
         <T key={t} style={{ fontSize: 15, lineHeight: 22 }}>• {t}</T>
       ))}
+      <Pressable accessibilityRole="link" onPress={() => Linking.openURL(PRIVACY_URL).catch(() => {})} style={{ minHeight: 44, justifyContent: "center" }}>
+        <T style={{ fontSize: 15, color: C.lake, textDecorationLine: "underline" }}>Privaatsustingimused (tasaplan.ee)</T>
+      </Pressable>
       <Btn small kind="ghost" title="Selge, loetud" onPress={clearShare} style={{ marginTop: 4 }} />
     </Card>
   );
