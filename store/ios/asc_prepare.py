@@ -32,7 +32,7 @@ locs = call("GET", f"/appStoreVersions/{vid}/appStoreVersionLocalizations")["dat
 loc = locs[0]; lid = loc["id"]; print("locale", loc["attributes"]["locale"])
 call("PATCH", f"/appStoreVersionLocalizations/{lid}", {"data": {"type": "appStoreVersionLocalizations", "id": lid, "attributes": {
     "description": (HERE / "description.txt").read_text().strip(),
-    "keywords": "kodutöö,e-päevik,ATH,ADHD,planeerija,õppimine,kool,kontrolltöö,järeltöö,päevaplaan,õpilane,tunniplaan",
+    "keywords": "kodutöö,e-päevik,ATH,ADHD,planeerija,õppimine,kool,kontrolltöö,järeltöö,õpilane,tunniplaan",
     "promotionalText": "Peredele tasuta. Laps näeb ainult tänast päeva ja ühte sammu korraga. Andmed jäävad telefoni.",
     "supportUrl": "https://tasaplan.ee/", "marketingUrl": "https://tasaplan.ee/"}}})
 print("metadata ok")
