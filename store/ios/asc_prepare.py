@@ -22,7 +22,8 @@ def call(method, path, body=None, **params):
     return r.json() if r.text else {}
 
 vers = call("GET", f"/apps/{APP}/appStoreVersions", **{"filter[platform]": "IOS"})["data"]
-ver = next(v for v in vers if v["attributes"]["appStoreState"] in ("PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED"))
+print("states", [(v["attributes"]["versionString"], v["attributes"]["appStoreState"]) for v in vers])
+ver = next(v for v in vers if v["attributes"]["appStoreState"] in ("PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED", "UNRESOLVED_ISSUES"))
 vid = ver["id"]; print("version", ver["attributes"]["versionString"], vid)
 
 call("PATCH", f"/appStoreVersions/{vid}", {"data": {"type": "appStoreVersions", "id": vid, "attributes": {
